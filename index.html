@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Autopoiesis: Six Songs</title>
+<script>try{var m=localStorage.getItem('autopoiesis-theme');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,7 +16,8 @@
    LAYOUT: one centred reading column; sticky row of section links; each poem = numeral, title, player, verse, note. */
 :root{--sans:"Inter Tight",ui-sans-serif,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --serif:"EB Garamond",Garamond,"Iowan Old Style","Palatino Linotype",Georgia,serif;color-scheme:light;--bg:#ffffff;--ink:#0d0d0d;--mute:#5d5d5d;--rule:#e2e2e2;--soft:#f4f4f4}
-/* light by default; only the page's own toggle switches to dark */
+/* saved choice first, then the system setting, then light */
+@media(prefers-color-scheme:dark){:root:not([data-mode]){color-scheme:dark;--bg:#0c0c0c;--ink:#f2f2ef;--mute:#a6a6a1;--rule:#2b2b2b;--soft:#171717}}
 :root[data-mode=light]{color-scheme:light;--bg:#ffffff;--ink:#0d0d0d;--mute:#5d5d5d;--rule:#e2e2e2;--soft:#f4f4f4}:root[data-mode=dark]{color-scheme:dark;--bg:#0c0c0c;--ink:#f2f2ef;--mute:#a6a6a1;--rule:#2b2b2b;--soft:#171717}
 html,body{background:var(--bg);color:var(--ink)}
 body{transition:background-color .25s,color .25s}
@@ -260,10 +262,12 @@ footer{border-top:1px solid var(--rule);margin-top:clamp(40px,6vw,80px);padding:
 
   // light / dark toggle
   const root = document.documentElement, mode = document.getElementById('mode'), mtxt = mode.querySelector('.mode-t');
-  const isDark = () => root.dataset.mode === 'dark';
+  const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : { matches: false };
+  const isDark = () => root.dataset.mode ? root.dataset.mode === 'dark' : mq.matches;
   const sync = () => { const d = isDark(); mtxt.textContent = d ? 'Light' : 'Dark'; mode.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); mode.setAttribute('aria-pressed', d); };
   try { const saved = localStorage.getItem('autopoiesis-theme'); if (saved === 'light' || saved === 'dark') root.dataset.mode = saved; } catch (e) {}
   mode.addEventListener('click', () => { const next = isDark() ? 'light' : 'dark'; root.dataset.mode = next; try { localStorage.setItem('autopoiesis-theme', next); } catch (e) {} sync(); });
+  if (mq.addEventListener) mq.addEventListener('change', sync);
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
   sync();
 
